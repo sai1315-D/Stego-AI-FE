@@ -1,0 +1,49 @@
+name: stego_cyber_shield
+description: "AI-Powered Multi-Format Steganography Threat Detection System Android Mobile Application."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  provider: ^6.1.2
+
+  # Networking & Auth Storage
+  http: ^1.2.1
+  flutter_secure_storage: ^9.2.2
+
+  # Background Service & System Alerts
+  flutter_background_service: ^5.0.6
+  flutter_local_notifications: ^17.1.2
+  audioplayers: ^6.0.0
+  permission_handler: ^11.3.1
+
+  # File Picker & Utils
+  file_picker: ^8.0.3
+  intl: ^0.19.0
+  path_provider: ^2.1.3
+  uuid: ^4.4.0
+
+  # UI & Charts
+  cupertino_icons: ^1.0.6
+  fl_chart: ^0.68.0
+  pdf: ^3.10.8
+  csv: ^6.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/alerts/warning_beep.wav
+    - assets/alerts/emergency_alarm.wav
