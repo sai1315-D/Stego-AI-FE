@@ -64,7 +64,7 @@ export default function Register() {
   ];
 
   return (
-    <div className="relative min-h-screen bg-[#050a18] text-white flex flex-col justify-between overflow-hidden p-4 select-none">
+    <div className="relative h-screen bg-[#050a18] text-white flex flex-col justify-between overflow-x-hidden overflow-y-auto p-4 scrollbar-cyber">
       {/* Background Cinematic Canvas */}
       <NetworkMesh />
 
@@ -109,36 +109,36 @@ export default function Register() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
-            className="hud-corners w-full glass-card p-8 relative overflow-hidden z-10 border-cyan-500/20"
+            className="hud-corners w-full glass-card p-6 md:p-8 relative overflow-hidden z-10 border-cyan-500/20"
           >
             {/* Cyan glowing top border line */}
             <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
 
             {/* Header: Logo and Title */}
-            <div className="flex flex-col items-center mb-6">
+            <div className="flex flex-col items-center mb-4 md:mb-6">
               <motion.div
                 animate={{ 
                   filter: ['drop-shadow(0 0 4px rgba(59, 130, 246, 0.4))', 'drop-shadow(0 0 14px rgba(0, 240, 255, 0.85))', 'drop-shadow(0 0 4px rgba(59, 130, 246, 0.4))']
                 }}
                 transition={{ duration: 3.5, repeat: Infinity }}
-                className="w-16 h-16 bg-blue-500/15 border border-cyan-500/40 rounded-full flex items-center justify-center mb-4 text-cyan-400 shadow-[0_0_20px_rgba(0,240,255,0.255)]"
+                className="w-12 h-12 md:w-16 md:h-16 bg-blue-500/15 border border-cyan-500/40 rounded-full flex items-center justify-center mb-3 md:mb-4 text-cyan-400 shadow-[0_0_20px_rgba(0,240,255,0.255)]"
               >
-                <FiShield size={32} />
+                <FiShield className="w-6 h-6 md:w-8 md:h-8" />
               </motion.div>
               
-              <h2 className="text-xl font-black text-white tracking-[0.2em] text-center uppercase leading-none">
+              <h2 className="text-lg md:text-xl font-black text-white tracking-[0.2em] text-center uppercase leading-none">
                 AI Cyber Shield
               </h2>
-              <p className="text-[10px] text-cyan-400 font-bold tracking-[0.3em] uppercase mt-1.5">
+              <p className="text-[9px] md:text-[10px] text-cyan-400 font-bold tracking-[0.3em] uppercase mt-1">
                 AI Stego Protector
               </p>
-              <p className="text-[11px] text-slate-400 mt-2 text-center">
+              <p className="hidden md:block text-[11px] text-slate-400 mt-2 text-center">
                 Secure Access to Cyber Intelligence Terminal
               </p>
             </div>
 
             {/* Tabs (LOGIN / REGISTER toggle) */}
-            <div className="flex justify-center border-b border-blue-950/40 mb-6 gap-6 text-xs font-bold font-mono">
+            <div className="flex justify-center border-b border-blue-950/40 mb-4 md:mb-6 gap-6 text-xs font-bold font-mono">
               <Link to="/login" className="pb-2 text-slate-500 hover:text-cyan-400 transition-colors uppercase tracking-widest">
                 Login
               </Link>
@@ -157,10 +157,10 @@ export default function Register() {
               </motion.div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-3 md:space-y-4">
               {/* Operator Name */}
-              <div className="space-y-1.5">
-                <label className="text-[9px] uppercase font-bold tracking-widest text-slate-400">
+              <div className="space-y-1 md:space-y-1.5">
+                <label className="text-[8px] md:text-[9px] uppercase font-bold tracking-widest text-slate-400">
                   Operator Signature
                 </label>
                 <div className="relative">
@@ -266,17 +266,17 @@ export default function Register() {
             </form>
 
             {/* Encrypted connection tagline */}
-            <div className="relative flex items-center justify-center my-6">
+            <div className="relative flex items-center justify-center my-4 md:my-6">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-blue-950/40"></div>
               </div>
-              <span className="relative px-3 text-[9px] uppercase tracking-[0.2em] bg-[#080d19] text-slate-500 font-mono">
+              <span className="relative px-3 text-[8px] md:text-[9px] uppercase tracking-[0.2em] bg-[#080d19] text-slate-500 font-mono">
                 Encrypted Connection
               </span>
             </div>
 
             {/* Bottom Status Toggles */}
-            <div className="flex items-center justify-center gap-4 text-[9px] text-cyan-400/70 font-mono border-t border-blue-950/20 pt-4">
+            <div className="flex items-center justify-center gap-2 md:gap-4 text-[8px] md:text-[9px] text-cyan-400/70 font-mono border-t border-blue-950/20 pt-3 md:pt-4">
               <span className="flex items-center gap-1">
                 <FiCheckCircle size={10} className="text-emerald-400" />
                 System Protected

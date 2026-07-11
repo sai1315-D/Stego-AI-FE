@@ -71,7 +71,7 @@ export default function Login() {
   ];
 
   return (
-    <div className="relative min-h-screen bg-[#050a18] text-white flex flex-col justify-between overflow-hidden p-4 select-none">
+    <div className="relative h-screen bg-[#050a18] text-white flex flex-col justify-between overflow-x-hidden overflow-y-auto p-4 scrollbar-cyber">
       {/* Background Cinematic Canvas */}
       <NetworkMesh />
 

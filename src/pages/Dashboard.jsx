@@ -4,7 +4,7 @@ import {
   FiCheckCircle, FiTrash2, FiFolder, FiVideo, FiImage, FiFileText, 
   FiFile, FiX, FiSettings, FiSliders, FiVolume2, FiVolumeX, 
   FiBell, FiBellOff, FiCpu, FiEye, FiDownload, FiUser, FiLock, FiTerminal, FiActivity,
-  FiUserPlus, FiUsers, FiKey
+  FiUserPlus, FiUsers, FiKey, FiClock
 } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -37,54 +37,72 @@ function ThreatRadar() {
   ];
 
   return (
-    <div className="relative w-full h-[220px] flex flex-col items-center justify-center p-3 select-none">
-      <div className="relative w-38 h-38 rounded-full border border-blue-500/20 flex items-center justify-center bg-cyan-950/5">
-        
-        {/* Concentric grids */}
-        <div className="absolute w-28 h-28 rounded-full border border-blue-500/15" />
-        <div className="absolute w-18 h-18 rounded-full border border-blue-500/10" />
-        <div className="absolute w-8 h-8 rounded-full border border-blue-500/5" />
-        
-        {/* Crosshair grids */}
-        <div className="absolute w-full h-[1px] bg-blue-500/15" />
-        <div className="absolute h-full w-[1px] bg-blue-500/15" />
-        
-        {/* Rotating sweep */}
-        <div 
-          className="absolute top-0 left-0 w-full h-full pointer-events-none"
-          style={{ transform: `rotate(${angle}deg)` }}
-        >
-          <div className="absolute top-0 left-1/2 w-[1.5px] h-1/2 bg-gradient-to-t from-cyan-400 to-transparent origin-bottom" />
+    <div className="relative w-full h-[220px] flex items-center justify-between px-2 select-none">
+      {/* Left side: Radar circle and Scanning text */}
+      <div className="relative flex flex-col items-center justify-center w-[140px] h-[140px] shrink-0">
+        <div className="relative w-32 h-32 rounded-full border border-blue-500/20 flex items-center justify-center bg-cyan-950/5">
+          {/* Concentric grids */}
+          <div className="absolute w-24 h-24 rounded-full border border-blue-500/15" />
+          <div className="absolute w-16 h-16 rounded-full border border-blue-500/10" />
+          <div className="absolute w-8 h-8 rounded-full border border-blue-500/5" />
+          
+          {/* Crosshair grids */}
+          <div className="absolute w-full h-[1px] bg-blue-500/15" />
+          <div className="absolute h-full w-[1px] bg-blue-500/15" />
+          
+          {/* Rotating sweep */}
           <div 
-            className="absolute top-0 left-0 w-full h-full bg-[conic-gradient(from_0deg_at_50%_50%,rgba(0,240,255,0.18)_0deg,transparent_90deg)]"
-            style={{ transform: 'rotate(-90deg)' }} 
-          />
-        </div>
-
-        {/* Target Dots flashing on sweep intersection */}
-        {targets.map((tgt, i) => {
-          const diff = Math.abs((angle - tgt.angle + 360) % 360);
-          const opacity = diff < 65 ? (1 - diff / 65) : 0.1;
-          const colorMap = {
-            emerald: 'bg-emerald-500 shadow-emerald-500/40 border-emerald-400',
-            amber: 'bg-amber-500 shadow-amber-500/40 border-amber-400',
-            red: 'bg-red-500 shadow-red-500/40 border-red-400'
-          };
-          return (
-            <div
-              key={i}
-              className={`absolute w-2.5 h-2.5 rounded-full border shadow-[0_0_10px_2px] ${colorMap[tgt.color]} transition-opacity duration-100`}
-              style={{
-                left: `${tgt.x}%`,
-                top: `${tgt.y}%`,
-                opacity: opacity
-              }}
+            className="absolute top-0 left-0 w-full h-full pointer-events-none"
+            style={{ transform: `rotate(${angle}deg)` }}
+          >
+            <div className="absolute top-0 left-1/2 w-[1.5px] h-1/2 bg-gradient-to-t from-cyan-400 to-transparent origin-bottom" />
+            <div 
+              className="absolute top-0 left-0 w-full h-full bg-[conic-gradient(from_0deg_at_50%_50%,rgba(0,240,255,0.18)_0deg,transparent_90deg)]"
+              style={{ transform: 'rotate(-90deg)' }} 
             />
-          );
-        })}
+          </div>
+
+          {/* Target Dots */}
+          {targets.map((tgt, i) => {
+            const diff = Math.abs((angle - tgt.angle + 360) % 360);
+            const opacity = diff < 65 ? (1 - diff / 65) : 0.1;
+            const colorMap = {
+              emerald: 'bg-emerald-500 shadow-emerald-500/40 border-emerald-400',
+              amber: 'bg-amber-500 shadow-amber-500/40 border-amber-400',
+              red: 'bg-red-500 shadow-red-500/40 border-red-400'
+            };
+            return (
+              <div
+                key={i}
+                className={`absolute w-2 h-2 rounded-full border shadow-[0_0_8px_1.5px] ${colorMap[tgt.color]} transition-opacity duration-100`}
+                style={{
+                  left: `${tgt.x}%`,
+                  top: `${tgt.y}%`,
+                  opacity: opacity
+                }}
+              />
+            );
+          })}
+        </div>
+        <div className="absolute -bottom-4 text-[9px] text-slate-500 font-mono tracking-widest uppercase">
+          Scanning... {Math.round(angle / 3.6)}%
+        </div>
       </div>
-      <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[9px] text-slate-500 font-mono tracking-widest uppercase">
-        Scanning... {Math.round(angle / 3.6)}%
+
+      {/* Right side: Legend */}
+      <div className="flex flex-col gap-2.5 text-[9px] text-slate-400 font-mono pr-4 shrink-0">
+        <div className="flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]"></span>
+          <span className="tracking-wider">SAFE</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.5)]"></span>
+          <span className="tracking-wider">SUSPICIOUS</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.5)]"></span>
+          <span className="tracking-wider">DANGEROUS</span>
+        </div>
       </div>
     </div>
   );
@@ -373,30 +391,22 @@ function RecentScanActivityChart() {
 export default function Dashboard() {
   const [activeView, setActiveView] = useState('dashboard');
   const [beaconWatching, setBeaconWatching] = useState(true);
+  const [currentUserRole, setCurrentUserRole] = useState(() => {
+    const user = api.getCurrentUser();
+    return user ? (user.role || 'operator') : 'operator';
+  });
 
-  // Fallbacks mock data to ensure dashboard is beautiful even if database yields empty
+  // Default empty state, dynamic data will be fetched
   const [stats, setStats] = useState({
-    total_files_scanned: 2456,
-    safe_files: 2401,
-    suspicious_files: 42,
-    dangerous_files: 13,
-    recent_alerts: [
-      { id: 'a1', file_name: 'Downloads/Report_June.pdf', threat_level: 'SAFE', description: 'Safe file signature validated.', created_at: '2026-06-16T13:10:25.000Z' },
-      { id: 'a2', file_name: 'WhatsApp Image 2026.jpg', threat_level: 'SUSPICIOUS', description: 'Entropy shift detected in LSB channels.', created_at: '2026-06-16T13:10:18.000Z' },
-      { id: 'a3', file_name: 'Telegram Video.mp4', threat_level: 'SAFE', description: 'Safe video codec layout verified.', created_at: '2026-06-16T13:10:10.000Z' },
-      { id: 'a4', file_name: 'Hidden Payload Detected', threat_level: 'DANGEROUS', description: 'Steganographic signature isolated.', created_at: '2026-06-16T13:10:02.000Z' },
-      { id: 'a5', file_name: 'Archive_Encrypted.zip', threat_level: 'SAFE', description: 'Safe archive configuration validated.', created_at: '2026-06-16T13:09:58.000Z' }
-    ],
+    total_files_scanned: 0,
+    safe_files: 0,
+    suspicious_files: 0,
+    dangerous_files: 0,
+    recent_alerts: [],
     system_status: 'Continuous background filesystem watcher active'
   });
 
-  const [scans, setScans] = useState([
-    { id: '1', file_name: 'Downloads/Report_June.pdf', file_type: 'document', risk_level: 'SAFE', risk_score: 12, created_at: '2026-06-16T13:10:25.000Z' },
-    { id: '2', file_name: 'WhatsApp Image 2026.jpg', file_type: 'image', risk_level: 'SUSPICIOUS', risk_score: 48, created_at: '2026-06-16T13:10:18.000Z' },
-    { id: '3', file_name: 'Telegram Video.mp4', file_type: 'video', risk_level: 'SAFE', risk_score: 8, created_at: '2026-06-16T13:10:10.000Z' },
-    { id: '4', file_name: 'Hidden Payload Detected', file_type: 'image', risk_level: 'DANGEROUS', risk_score: 92, created_at: '2026-06-16T13:10:02.000Z' },
-    { id: '5', file_name: 'Archive_Encrypted.zip', file_type: 'document', risk_level: 'SAFE', risk_score: 18, created_at: '2026-06-16T13:09:58.000Z' }
-  ]);
+  const [scans, setScans] = useState([]);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
@@ -451,18 +461,38 @@ export default function Dashboard() {
   const [scanProgress, setScanProgress] = useState(0);
   const [scanResult, setScanResult] = useState(null);
   const [scanLogs, setScanLogs] = useState([]);
+  const [scanError, setScanError] = useState('');
+  const scanStartTimeRef = React.useRef(null);
+
+  const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB
+
+  // Helper to format file size
+  const formatFileSize = (bytes) => {
+    if (!bytes) return '0 B';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  };
+
+  // Helper to format scan duration
+  const formatDuration = (ms) => {
+    if (!ms) return '—';
+    if (ms < 1000) return ms + 'ms';
+    if (ms < 60000) return (ms / 1000).toFixed(1) + 's';
+    return Math.floor(ms / 60000) + 'm ' + Math.round((ms % 60000) / 1000) + 's';
+  };
 
   // Fetch initial telemetry
   const fetchData = async () => {
     setLoading(true);
     try {
       const dashboardData = await api.getDashboard();
-      if (dashboardData && dashboardData.total_files_scanned > 0) {
+      if (dashboardData) {
         setStats(dashboardData);
       }
       
       const historyData = await api.getScanHistory();
-      if (historyData && historyData.length > 0) {
+      if (historyData) {
         setScans(historyData);
       }
 
@@ -475,6 +505,7 @@ export default function Dashboard() {
       const user = api.getCurrentUser();
       if (user) {
         setProfileName(user.name);
+        setCurrentUserRole(user.role || 'operator');
       }
 
       // Fetch user list if admin
@@ -665,8 +696,17 @@ export default function Dashboard() {
     }
   };
 
-  // Simulate file scan analysis details
-  const startScanningProcess = (file) => {
+  // File scan analysis and VirusTotal API integration
+  const startScanningProcess = async (file) => {
+    setScanError('');
+
+    if (file.size > MAX_FILE_SIZE) {
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      setScanError(`File "${file.name}" is ${sizeMB} MB — exceeds the 50 MB upload limit. Please select a smaller file.`);
+      return;
+    }
+
+    scanStartTimeRef.current = Date.now();
     setScanningFile(file);
     setScanProgress(0);
     setScanResult(null);
@@ -677,55 +717,94 @@ export default function Dashboard() {
       `Validating payload structure and entropy matrix...`,
       `Scanning LSB bit planes for pixel distribution shifts...`,
       `Compiling Shannon entropy ratios...`,
-      `Finalizing steganographic network verification...`
+      `Querying AI classifier model and neural weights...`,
+      `Connecting to VirusTotal threat intelligence api...`,
+      `Checking hash reputation database...`,
+      `Retrieving multi-engine sandbox analysis report...`
     ];
 
     let currentLogIndex = 0;
+    let progress = 0;
+    
+    // Animate progress bar up to 90% while API call is in flight
     const progressInterval = setInterval(() => {
-      setScanProgress((prev) => {
-        const nextProgress = prev + 5;
-        
-        // Log messages shifting periodically
-        if (nextProgress % 20 === 0 && currentLogIndex < logMessages.length) {
-          setScanLogs(logs => [...logs, `[SCAN_DAEMON] ${logMessages[currentLogIndex]}`]);
-          currentLogIndex++;
-        }
+      progress += 2;
+      if (progress > 90) {
+        progress = 90;
+      }
+      setScanProgress(progress);
+      
+      const expectedLogIndex = Math.floor(progress / 11);
+      if (expectedLogIndex > currentLogIndex && currentLogIndex < logMessages.length) {
+        setScanLogs(logs => [...logs, `[SCAN_DAEMON] ${logMessages[currentLogIndex]}`]);
+        currentLogIndex++;
+      }
+    }, 100);
 
-        if (nextProgress >= 100) {
-          clearInterval(progressInterval);
-          
-          // Generate a mockup scanning outcome
-          const isStego = file.name.toLowerCase().includes('payload') || Math.random() > 0.6;
-          const riskScore = isStego ? Math.round(70 + Math.random() * 25) : Math.round(5 + Math.random() * 20);
-          const riskLevel = riskScore > 75 ? 'DANGEROUS' : riskScore > 40 ? 'SUSPICIOUS' : 'SAFE';
-          
-          const outcome = {
-            id: `sc-${Date.now()}`,
-            file_name: file.name,
-            file_type: file.type.split('/')[0] || 'document',
-            risk_level: riskLevel,
-            risk_score: riskScore,
-            created_at: new Date().toISOString(),
-            entropy: isStego ? 7.962 : 4.242,
-            lsb_deviation: isStego ? 0.285 : 0.014,
-            payload_ratio: isStego ? 0.125 : 0.002
-          };
+    try {
+      const result = await api.scanFile(file);
+      clearInterval(progressInterval);
+      setScanProgress(100);
+      setScanLogs(logs => [
+        ...logs,
+        `[SCAN_DAEMON] VirusTotal report: ${result.vt_results && result.vt_results.status === 'success' ? 'reputation fetched successfully' : 'not available/error'}`,
+        `[SYSTEM] Threat analysis completed successfully.`
+      ]);
 
-          setScanResult(outcome);
-          // Insert into scans table lists dynamically
-          setScans(prevScans => [outcome, ...prevScans]);
-          // Sync with total stats scan metrics
-          setStats(prevStats => ({
-            ...prevStats,
-            total_files_scanned: prevStats.total_files_scanned + 1,
-            safe_files: outcome.risk_level === 'SAFE' ? prevStats.safe_files + 1 : prevStats.safe_files,
-            suspicious_files: outcome.risk_level === 'SUSPICIOUS' ? prevStats.suspicious_files + 1 : prevStats.suspicious_files,
-            dangerous_files: outcome.risk_level === 'DANGEROUS' ? prevStats.dangerous_files + 1 : prevStats.dangerous_files
-          }));
-        }
-        return nextProgress;
-      });
-    }, 120);
+      const frontendDuration = Date.now() - (scanStartTimeRef.current || Date.now());
+
+      const outcome = {
+        id: result.id || `sc-${Date.now()}`,
+        file_name: result.file_name,
+        file_type: result.file_type,
+        risk_level: result.risk_level,
+        risk_score: result.risk_score,
+        threat_probability: result.threat_probability,
+        created_at: result.created_at || new Date().toISOString(),
+        entropy: result.metrics.overall_entropy ?? result.metrics.entropy ?? (result.metrics.lsb_entropy ?? 4.242),
+        lsb_entropy: result.metrics.lsb_entropy ?? null,
+        lsb_ones_ratio: result.metrics.lsb_ones_ratio ?? null,
+        lsb_correlation: result.metrics.lsb_correlation ?? null,
+        chi_square_stat: result.metrics.chi_square_stat ?? null,
+        noise_variance: result.metrics.noise_variance ?? null,
+        lsb_deviation: result.metrics.lsb_deviation ?? (result.metrics.chi_square_stat ?? 0.014),
+        payload_ratio: result.metrics.payload_ratio ?? 0.0,
+        description: result.description,
+        vt_results: result.vt_results,
+        // Metadata
+        file_size: result.file_size || file.size,
+        sha256: result.sha256 || null,
+        scan_duration_ms: result.scan_duration_ms || frontendDuration,
+        scan_duration_frontend: frontendDuration,
+        all_metrics: result.metrics,
+        exiftool_results: result.exiftool_results
+      };
+
+      setScanResult(outcome);
+      setScans(prevScans => [outcome, ...prevScans]);
+      
+      try {
+        const dashboardData = await api.getDashboard();
+        if (dashboardData) setStats(dashboardData);
+      } catch (err) {
+        setStats(prevStats => ({
+          ...prevStats,
+          total_files_scanned: prevStats.total_files_scanned + 1,
+          safe_files: outcome.risk_level === 'SAFE' ? prevStats.safe_files + 1 : prevStats.safe_files,
+          suspicious_files: outcome.risk_level === 'SUSPICIOUS' ? prevStats.suspicious_files + 1 : prevStats.suspicious_files,
+          dangerous_files: outcome.risk_level === 'DANGEROUS' ? prevStats.dangerous_files + 1 : prevStats.dangerous_files
+        }));
+      }
+    } catch (err) {
+      clearInterval(progressInterval);
+      setScanProgress(100);
+      setScanLogs(logs => [
+        ...logs,
+        `[FATAL] Scan pipeline crashed: ${err.message || 'Unknown internal error'}`
+      ]);
+      alert(`Scanning failed: ${err.message || 'Unknown internal error'}`);
+      setScanningFile(null);
+    }
   };
 
   // Helper icons
@@ -739,18 +818,18 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#050A18] text-white flex select-none overflow-hidden font-sans">
+    <div className="relative h-screen bg-[#050A18] text-white flex overflow-hidden font-sans">
       
       {/* Background Neural Canvas */}
       <NetworkMesh />
 
       {/* Main Container Layer (relative z-10 for backdrop) */}
-      <div className="relative z-10 flex w-full min-h-screen">
+      <div className="relative z-10 flex w-full h-full">
         
         {/* ==========================================
             LEFT SIDEBAR NAVIGATION
             ========================================== */}
-        <aside className="w-72 bg-[#050a18]/90 border-r border-blue-950/45 p-6 flex flex-col justify-between shrink-0 select-none z-20">
+        <aside className="w-72 bg-[#050a18]/90 border-r border-blue-950/45 p-6 flex flex-col justify-between shrink-0 select-none z-20 h-full overflow-y-auto scrollbar-cyber">
           
           {/* Upper Sidebar */}
           <div className="space-y-8">
@@ -829,13 +908,18 @@ export default function Dashboard() {
                 <span className="text-[9px] text-slate-500 block">AI Engine: Active</span>
               </div>
             </div>
+
+            {/* Enrolled role text */}
+            <div className="text-[8px] text-slate-600 font-mono tracking-widest uppercase pt-2 pl-2">
+              ENROLLED: {currentUserRole}
+            </div>
           </div>
         </aside>
 
         {/* ==========================================
             RIGHT CONTENT AREA
             ========================================== */}
-        <div className="flex-1 flex flex-col min-h-screen overflow-hidden">
+        <div className="flex-1 flex flex-col h-full overflow-hidden">
           
           {/* Top Bar Header */}
           <header className="h-20 bg-[#060b16]/95 border-b border-blue-950/40 px-8 flex items-center justify-between z-10 shrink-0">
@@ -1057,7 +1141,6 @@ export default function Dashboard() {
                   <div className="hud-corners glass-card p-5 lg:col-span-3 flex flex-col justify-between h-[300px]">
                     <div className="flex justify-between items-center border-b border-blue-950/40 pb-2 mb-3">
                       <h4 className="text-[10px] font-mono font-bold uppercase text-white tracking-widest">Threat Radar</h4>
-                      <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-ping"></span>
                     </div>
                     <ThreatRadar />
                   </div>
@@ -1066,7 +1149,6 @@ export default function Dashboard() {
                   <div className="hud-corners glass-card p-5 lg:col-span-4 flex flex-col justify-between h-[300px]">
                     <div className="flex justify-between items-center border-b border-blue-950/40 pb-2 mb-3">
                       <h4 className="text-[10px] font-mono font-bold uppercase text-white tracking-widest">Live Monitoring</h4>
-                      <span className="text-[8px] font-mono text-cyan-400/80 tracking-widest">LOG_FEED</span>
                     </div>
                     <div className="flex-1 overflow-y-auto pr-1 scrollbar-cyber space-y-2">
                       {stats.recent_alerts?.map((alert, idx) => {
@@ -1109,7 +1191,6 @@ export default function Dashboard() {
                   <div className="hud-corners glass-card p-5 lg:col-span-3 flex flex-col justify-between h-[300px]">
                     <div className="flex justify-between items-center border-b border-blue-950/40 pb-2 mb-3">
                       <h4 className="text-[10px] font-mono font-bold uppercase text-white tracking-widest">Risk Level</h4>
-                      <span className="text-[8px] font-mono text-emerald-400 uppercase">System Stable</span>
                     </div>
                     <RiskLevelGauge score={12} />
                   </div>
@@ -1123,53 +1204,52 @@ export default function Dashboard() {
                   <div className="hud-corners glass-card p-5 lg:col-span-3 flex flex-col justify-between h-[300px]">
                     <div className="flex justify-between items-center border-b border-blue-950/40 pb-2 mb-4">
                       <h4 className="text-[10px] font-mono font-bold uppercase text-white tracking-widest">AI Engine Status</h4>
-                      <span className="text-[8px] font-mono text-cyan-400">SOC_MAIN_DEAMON</span>
                     </div>
                     <div className="flex items-center gap-4 flex-1">
                       {/* Brain graphic */}
                       <AIEngineBrain />
                       {/* Info data */}
-                      <div className="flex-1 font-mono text-[9px] space-y-1.5 leading-tight">
-                        <div>
-                          <span className="text-slate-500 uppercase block">Model Version</span>
-                          <span className="text-white font-bold block">StegoGuard v2.4.1</span>
+                      <div className="flex-1 font-mono text-[9px] space-y-2.5 leading-none">
+                        <div className="flex justify-between items-center">
+                          <span className="text-slate-500">Model</span>
+                          <span className="text-white font-bold">StegoGuard v2.4.1</span>
                         </div>
-                        <div>
-                          <span className="text-slate-500 uppercase block">Accuracy</span>
-                          <span className="text-white font-bold block">98.7%</span>
+                        <div className="flex justify-between items-center">
+                          <span className="text-slate-500">Accuracy</span>
+                          <span className="text-white font-bold">98.7%</span>
                         </div>
-                        <div>
-                          <span className="text-slate-500 uppercase block">Threats Detected</span>
-                          <span className="text-white font-bold block">1,247</span>
+                        <div className="flex justify-between items-center">
+                          <span className="text-slate-500">Threats Logged</span>
+                          <span className="text-white font-bold">
+                            {stats.total_threats_detected !== undefined ? stats.total_threats_detected : (stats.suspicious_files + stats.dangerous_files)}
+                          </span>
                         </div>
-                        <div>
-                          <span className="text-slate-500 uppercase block">Last Updated</span>
-                          <span className="text-white font-bold block">15-06-2026 18:30</span>
+                        <div className="flex justify-between items-center">
+                          <span className="text-slate-500">Last Updated</span>
+                          <span className="text-white font-bold">15-06-2026 18:30</span>
                         </div>
-                        <div className="pt-1">
-                          <span className="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-full font-bold text-[8px] inline-flex items-center gap-1">
-                            <span className="w-1 h-1 rounded-full bg-emerald-500 animate-ping"></span>
-                            RUNNING
+                        <div className="flex justify-end pt-1">
+                          <span className="px-2 py-0.5 bg-[#10b981]/10 border border-[#10b981]/20 text-[#10b981] rounded-full font-black text-[8px] inline-flex items-center gap-1 shadow-[0_0_8px_rgba(16,185,129,0.15)]">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                            + RUNNING
                           </span>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Panel: Top Threat Types donut (3.5 cols) */}
-                  <div className="hud-corners glass-card p-5 lg:col-span-35 flex flex-col justify-between h-[300px]">
+                  {/* Panel: Top Threat Types donut (4 cols) */}
+                  <div className="hud-corners glass-card p-5 lg:col-span-4 flex flex-col justify-between h-[300px]">
                     <div className="flex justify-between items-center border-b border-blue-950/40 pb-2 mb-3">
                       <h4 className="text-[10px] font-mono font-bold uppercase text-white tracking-widest">Top Threat Types</h4>
-                      <span className="text-[8px] font-mono text-cyan-400 uppercase">Stego Breakdowns</span>
                     </div>
                     <DonutThreatTypesChart />
                   </div>
 
-                  {/* Panel: Recent Scan Activity line chart (3.5 cols) */}
-                  <div className="hud-corners glass-card p-5 lg:col-span-35 flex flex-col justify-between h-[300px]">
+                  {/* Panel: Recent Scan Activity line chart (3 cols) */}
+                  <div className="hud-corners glass-card p-5 lg:col-span-3 flex flex-col justify-between h-[300px]">
                     <div className="flex justify-between items-center border-b border-blue-950/40 pb-2 mb-3">
                       <h4 className="text-[10px] font-mono font-bold uppercase text-white tracking-widest">Recent Scan Activity</h4>
-                      <span className="text-[8px] font-mono text-cyan-400 uppercase">Activity Tracker</span>
                     </div>
                     <RecentScanActivityChart />
                   </div>
@@ -1209,13 +1289,21 @@ export default function Dashboard() {
                         DRAG AND DROP PAYLOAD PATHWAY HERE
                       </h4>
                       <p className="text-[10px] text-slate-500 font-mono mb-4 uppercase">
-                        Supports JPEG, PNG, MP4, PDF, and Archives up to 50MB
+                        Supports all common image formats (JPEG, PNG, WEBP, TIFF, BMP, GIF) up to 50MB
                       </p>
+
+                      {scanError && (
+                        <div className="w-full mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 text-[11px] font-mono flex items-center gap-2">
+                          <FiAlertTriangle size={14} className="shrink-0" />
+                          <span>{scanError}</span>
+                        </div>
+                      )}
                       
                       <label className="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-[10px] font-bold font-mono tracking-widest rounded-lg cursor-pointer uppercase shadow-lg shadow-blue-500/10 active:scale-[0.98] transition-all">
                         SELECT PAYLOAD FILE
                         <input
                           type="file"
+                          accept="image/*,video/*,audio/*,application/pdf,.zip,.7z,.rar"
                           onChange={handleFileSelect}
                           className="hidden"
                         />
@@ -1256,9 +1344,10 @@ export default function Dashboard() {
 
                   {/* Scan outcome analysis results */}
                   {scanResult && (
-                    <div className="space-y-6 font-mono text-xs">
+                    <div className="space-y-5 font-mono text-xs">
                       
-                      <div className={`p-4 rounded-lg border flex items-center justify-between gap-4 ${
+                      {/* ── Risk Banner ── */}
+                      <div className={`p-4 rounded-xl border flex items-center justify-between gap-4 ${
                         scanResult.risk_level === 'DANGEROUS' 
                           ? 'bg-red-500/5 border-red-500/20 text-red-400' 
                           : scanResult.risk_level === 'SUSPICIOUS' 
@@ -1266,41 +1355,192 @@ export default function Dashboard() {
                           : 'bg-emerald-500/5 border-emerald-500/20 text-emerald-400'
                       }`}>
                         <div className="flex items-center gap-3">
-                          {scanResult.risk_level === 'DANGEROUS' ? <FiShield size={24} /> : scanResult.risk_level === 'SUSPICIOUS' ? <FiAlertTriangle size={24} /> : <FiCheckCircle size={24} />}
+                          {scanResult.risk_level === 'DANGEROUS' ? <FiShield size={28} /> : scanResult.risk_level === 'SUSPICIOUS' ? <FiAlertTriangle size={28} /> : <FiCheckCircle size={28} />}
                           <div>
-                            <span className="text-[10px] block uppercase text-slate-400">ANALYSIS OUTCOME</span>
-                            <span className="font-black text-sm uppercase tracking-widest">{scanResult.risk_level}</span>
+                            <span className="text-[9px] block uppercase text-slate-500 tracking-widest">ANALYSIS VERDICT</span>
+                            <span className="font-black text-base uppercase tracking-widest">{scanResult.risk_level}</span>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <span className="text-[10px] block uppercase text-slate-400">RISK SCORE</span>
-                          <span className="font-black text-sm">{scanResult.risk_score}%</span>
+                        <div className="flex items-center gap-5">
+                          <div className="text-center">
+                            <span className="text-[9px] block uppercase text-slate-500 tracking-widest">RISK SCORE</span>
+                            <span className="font-black text-base">{scanResult.risk_score}%</span>
+                          </div>
+                          <div className="text-center">
+                            <span className="text-[9px] block uppercase text-slate-500 tracking-widest">THREAT PROB</span>
+                            <span className="font-black text-base">{((scanResult.threat_probability || scanResult.risk_score / 100) * 100).toFixed(1)}%</span>
+                          </div>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-3">
-                        <div className="bg-[#040813] border border-blue-950/50 p-3 rounded-lg text-center">
-                          <span className="text-[9px] text-slate-500 uppercase block">Shannon Entropy</span>
-                          <span className="text-sm font-black text-white">{scanResult.entropy}</span>
+                      {/* ── File Metadata + Scan Duration ── */}
+                      <div className="bg-[#030713] border border-blue-950/50 p-4 rounded-xl">
+                        <span className="text-cyan-400 font-bold block mb-3 uppercase tracking-wider text-[10px]">// FILE METADATA & SCAN TELEMETRY</span>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                          <div>
+                            <span className="text-[8px] text-slate-600 uppercase block">File Name</span>
+                            <span className="text-[11px] text-white font-bold truncate block" title={scanResult.file_name}>{scanResult.file_name}</span>
+                          </div>
+                          <div>
+                            <span className="text-[8px] text-slate-600 uppercase block">File Size</span>
+                            <span className="text-[11px] text-white font-bold">{formatFileSize(scanResult.file_size)}</span>
+                          </div>
+                          <div>
+                            <span className="text-[8px] text-slate-600 uppercase block">File Type</span>
+                            <span className="text-[11px] text-cyan-400 font-bold uppercase">{scanResult.file_type}</span>
+                          </div>
+                          <div>
+                            <span className="text-[8px] text-slate-600 uppercase block">Scan Time</span>
+                            <span className={`text-[11px] font-black ${
+                              scanResult.scan_duration_ms > 60000 ? 'text-amber-400' : 'text-emerald-400'
+                            }`}>{formatDuration(scanResult.scan_duration_ms)}</span>
+                          </div>
                         </div>
-                        <div className="bg-[#040813] border border-blue-950/50 p-3 rounded-lg text-center">
-                          <span className="text-[9px] text-slate-500 uppercase block">LSB Deviation</span>
-                          <span className="text-sm font-black text-white">{scanResult.lsb_deviation}</span>
-                        </div>
-                        <div className="bg-[#040813] border border-blue-950/50 p-3 rounded-lg text-center">
-                          <span className="text-[9px] text-slate-500 uppercase block">Payload Ratio</span>
-                          <span className="text-sm font-black text-white">{(scanResult.payload_ratio * 100).toFixed(2)}%</span>
+                        {scanResult.sha256 && (
+                          <div className="mt-3 pt-3 border-t border-blue-950/30">
+                            <span className="text-[8px] text-slate-600 uppercase block">SHA-256 Hash</span>
+                            <span className="text-[9px] text-slate-400 font-mono break-all select-all">{scanResult.sha256}</span>
+                          </div>
+                        )}
+                        <div className="mt-2">
+                          <span className="text-[8px] text-slate-600 uppercase block">Scanned At</span>
+                          <span className="text-[10px] text-slate-400">{new Date(scanResult.created_at).toLocaleString()}</span>
                         </div>
                       </div>
 
-                      <div className="bg-[#030713] border border-blue-950/50 p-3.5 rounded-lg text-slate-300 leading-relaxed text-[11px]">
-                        <span className="text-cyan-400 font-bold block mb-1 uppercase tracking-wider">// AI ENGINE DETECTION DETAILS</span>
-                        {scanResult.risk_level === 'SAFE' 
+                      {/* ── Engine Metrics Grid ── */}
+                      <div className="bg-[#030713] border border-blue-950/50 p-4 rounded-xl">
+                        <span className="text-cyan-400 font-bold block mb-3 uppercase tracking-wider text-[10px]">// STEGANALYSIS ENGINE METRICS</span>
+                        <div className="grid grid-cols-3 md:grid-cols-3 gap-2.5">
+                          <div className="bg-[#060e1a] border border-blue-950/40 p-3 rounded-lg text-center">
+                            <span className="text-[8px] text-slate-500 uppercase block mb-0.5">Shannon Entropy</span>
+                            <span className="text-sm font-black text-white">{scanResult.entropy != null ? (typeof scanResult.entropy === 'number' ? scanResult.entropy.toFixed(4) : scanResult.entropy) : '—'}</span>
+                          </div>
+                          <div className="bg-[#060e1a] border border-blue-950/40 p-3 rounded-lg text-center">
+                            <span className="text-[8px] text-slate-500 uppercase block mb-0.5">Chi-Square Stat</span>
+                            <span className="text-sm font-black text-white">{scanResult.chi_square_stat != null ? scanResult.chi_square_stat.toFixed ? scanResult.chi_square_stat.toFixed(2) : scanResult.chi_square_stat : '—'}</span>
+                          </div>
+                          <div className="bg-[#060e1a] border border-blue-950/40 p-3 rounded-lg text-center">
+                            <span className="text-[8px] text-slate-500 uppercase block mb-0.5">LSB Entropy</span>
+                            <span className="text-sm font-black text-white">{scanResult.lsb_entropy != null ? (typeof scanResult.lsb_entropy === 'number' ? scanResult.lsb_entropy.toFixed(4) : scanResult.lsb_entropy) : '—'}</span>
+                          </div>
+                          <div className="bg-[#060e1a] border border-blue-950/40 p-3 rounded-lg text-center">
+                            <span className="text-[8px] text-slate-500 uppercase block mb-0.5">LSB Ones Ratio</span>
+                            <span className="text-sm font-black text-white">{scanResult.lsb_ones_ratio != null ? (typeof scanResult.lsb_ones_ratio === 'number' ? scanResult.lsb_ones_ratio.toFixed(4) : scanResult.lsb_ones_ratio) : '—'}</span>
+                          </div>
+                          <div className="bg-[#060e1a] border border-blue-950/40 p-3 rounded-lg text-center">
+                            <span className="text-[8px] text-slate-500 uppercase block mb-0.5">LSB Correlation</span>
+                            <span className="text-sm font-black text-white">{scanResult.lsb_correlation != null ? (typeof scanResult.lsb_correlation === 'number' ? scanResult.lsb_correlation.toFixed(4) : scanResult.lsb_correlation) : '—'}</span>
+                          </div>
+                          <div className="bg-[#060e1a] border border-blue-950/40 p-3 rounded-lg text-center">
+                            <span className="text-[8px] text-slate-500 uppercase block mb-0.5">Noise Variance</span>
+                            <span className="text-sm font-black text-white">{scanResult.noise_variance != null ? (typeof scanResult.noise_variance === 'number' ? scanResult.noise_variance.toFixed(2) : scanResult.noise_variance) : '—'}</span>
+                          </div>
+                        </div>
+
+                        {/* Extra all_metrics fallback for document/audio scans */}
+                        {scanResult.all_metrics && Object.keys(scanResult.all_metrics).filter(k => !['lsb_ones_ratio','lsb_correlation','lsb_entropy','overall_entropy','chi_square_stat','noise_variance','entropy','payload_ratio','lsb_deviation'].includes(k)).length > 0 && (
+                          <div className="mt-3 pt-3 border-t border-blue-950/30">
+                            <span className="text-[8px] text-slate-500 uppercase block mb-2">Additional Detected Metrics</span>
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                              {Object.entries(scanResult.all_metrics)
+                                .filter(([k]) => !['lsb_ones_ratio','lsb_correlation','lsb_entropy','overall_entropy','chi_square_stat','noise_variance','entropy','payload_ratio','lsb_deviation'].includes(k))
+                                .map(([key, val]) => (
+                                  <div key={key} className="bg-[#060e1a] border border-blue-950/40 p-2 rounded text-center">
+                                    <span className="text-[7px] text-slate-500 uppercase block">{key.replace(/_/g, ' ')}</span>
+                                    <span className="text-[11px] font-bold text-slate-300">{typeof val === 'number' ? val.toLocaleString() : String(val)}</span>
+                                  </div>
+                                ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* ── AI Detection Details ── */}
+                      <div className="bg-[#030713] border border-blue-950/50 p-4 rounded-xl text-slate-300 leading-relaxed text-[11px]">
+                        <span className="text-cyan-400 font-bold block mb-2 uppercase tracking-wider text-[10px]">// AI ENGINE DETECTION DETAILS</span>
+                        <p>{scanResult.description || (scanResult.risk_level === 'SAFE' 
                           ? 'Zero structural deviations from standard file layouts found. The signal ratio of LSB channels shows normal white noise curves. No steganographic payloads mapped.' 
                           : `The AI Engine isolated an abnormal density signature. Shannon entropy is close to maximum (7.962), indicating the presence of encrypted/randomized code structures hiding in the image data coordinates. Highly likely to contain hidden payloads.`
-                        }
+                        )}</p>
                       </div>
 
+
+
+                      {/* ── ExifTool Object Metadata & Stego analysis ── */}
+                      {scanResult.exiftool_results && (
+                        <div className="bg-[#030713] border border-blue-950/50 p-4 rounded-xl space-y-3 font-mono">
+                          <div className="flex items-center justify-between border-b border-blue-950/30 pb-2">
+                            <span className="text-cyan-400 font-bold block uppercase tracking-wider text-[10px]">
+                              // EXIFTOOL OBJECT METADATA & STEGO ANALYSIS
+                            </span>
+                            <span className="text-[8px] text-slate-500 font-bold">
+                              EXIFTOOL_V13.59
+                            </span>
+                          </div>
+
+                          {/* Stego Indicators */}
+                          {scanResult.exiftool_results.stego_indicators && scanResult.exiftool_results.stego_indicators.length > 0 ? (
+                            <div className="space-y-2">
+                              <span className="text-red-400 text-[10px] font-bold block">⚠️ Stego Indicators Found:</span>
+                              <div className="space-y-1.5">
+                                {scanResult.exiftool_results.stego_indicators.map((ind, idx) => (
+                                  <div key={idx} className="p-2.5 rounded bg-red-950/10 border border-red-950/30 text-[10px] text-slate-300">
+                                    <div className="flex items-center justify-between mb-1">
+                                      <span className="text-red-400 font-bold">{ind.type}</span>
+                                      <span className={`px-1.5 py-0.5 rounded text-[8px] font-black ${
+                                        ind.severity === 'HIGH' ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                                      }`}>
+                                        {ind.severity} SEVERITY
+                                      </span>
+                                    </div>
+                                    <p className="leading-relaxed text-slate-400 text-[9px]">{ind.description}</p>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="text-[10px] text-emerald-400 font-bold">
+                              ✅ No metadata/object stego indicators found.
+                            </div>
+                          )}
+
+                          {/* Raw Metadata Explorer */}
+                          {scanResult.exiftool_results.metadata && Object.keys(scanResult.exiftool_results.metadata).length > 0 && (
+                            <div className="pt-2">
+                              <span className="text-slate-400 text-[10px] font-bold block mb-1.5">📷 Raw Metadata Tags:</span>
+                              <div className="max-h-40 overflow-y-auto scrollbar-cyber border border-blue-950/40 rounded p-2 text-[9px] text-slate-400 space-y-1 bg-[#040813]">
+                                {Object.entries(scanResult.exiftool_results.metadata).map(([key, val]) => (
+                                  <div key={key} className="flex justify-between border-b border-blue-950/5 pb-1 gap-4">
+                                    <span className="text-cyan-600 font-bold truncate shrink-0 max-w-[200px]" title={key}>{key}</span>
+                                    <span className="text-slate-300 break-all text-right">{String(val)}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* ── Scan Timing Summary Bar ── */}
+                      <div className="bg-[#030713] border border-blue-950/50 p-3 rounded-xl flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <FiClock className="text-cyan-400" size={14} />
+                          <span className="text-[10px] text-slate-400 uppercase">Total Scan Duration</span>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="text-right">
+                            <span className="text-[8px] text-slate-600 uppercase block">Backend (API + VT)</span>
+                            <span className="text-[11px] font-black text-cyan-400">{formatDuration(scanResult.scan_duration_ms)}</span>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-[8px] text-slate-600 uppercase block">End-to-End</span>
+                            <span className="text-[11px] font-black text-white">{formatDuration(scanResult.scan_duration_frontend)}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* ── Action Buttons ── */}
                       <div className="flex justify-between gap-3 pt-2 border-t border-blue-950/20">
                         {scanResult.risk_level !== 'SAFE' && (
                           <button
@@ -2166,6 +2406,63 @@ export default function Dashboard() {
                       <span className="text-[10px] text-cyan-400 font-bold uppercase block tracking-wider">// AI ENGINE RATIONALE</span>
                       <p className="text-slate-300 leading-relaxed">{report.ai_explanation}</p>
                     </div>
+
+                    {/* ── ExifTool Object Metadata (Report Modal) ── */}
+                    {report.metrics?.exiftool_results && (
+                      <div className="bg-[#030713] border border-blue-950/50 p-4 rounded-xl space-y-3 font-mono">
+                        <div className="flex items-center justify-between border-b border-blue-950/30 pb-2">
+                          <span className="text-cyan-400 font-bold block uppercase tracking-wider text-[10px]">
+                            // EXIFTOOL OBJECT METADATA & STEGO ANALYSIS
+                          </span>
+                          <span className="text-[8px] text-slate-500 font-bold">
+                            EXIFTOOL_V13.59
+                          </span>
+                        </div>
+
+                        {/* Stego Indicators */}
+                        {report.metrics.exiftool_results.stego_indicators && report.metrics.exiftool_results.stego_indicators.length > 0 ? (
+                          <div className="space-y-2">
+                            <span className="text-red-400 text-[10px] font-bold block">⚠️ Stego Indicators Found:</span>
+                            <div className="space-y-1.5">
+                              {report.metrics.exiftool_results.stego_indicators.map((ind, idx) => (
+                                <div key={idx} className="p-2.5 rounded bg-red-950/10 border border-red-950/30 text-[10px] text-slate-300">
+                                  <div className="flex items-center justify-between mb-1">
+                                    <span className="text-red-400 font-bold">{ind.type}</span>
+                                    <span className={`px-1.5 py-0.5 rounded text-[8px] font-black ${
+                                      ind.severity === 'HIGH' ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                                    }`}>
+                                      {ind.severity} SEVERITY
+                                    </span>
+                                  </div>
+                                  <p className="leading-relaxed text-slate-400 text-[9px]">{ind.description}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="text-[10px] text-emerald-400 font-bold">
+                            ✅ No metadata/object stego indicators found.
+                          </div>
+                        )}
+
+                        {/* Raw Metadata Explorer */}
+                        {report.metrics.exiftool_results.metadata && Object.keys(report.metrics.exiftool_results.metadata).length > 0 && (
+                          <div className="pt-2">
+                            <span className="text-slate-400 text-[10px] font-bold block mb-1.5">📷 Raw Metadata Tags:</span>
+                            <div className="max-h-40 overflow-y-auto scrollbar-cyber border border-blue-950/40 rounded p-2 text-[9px] text-slate-400 space-y-1 bg-[#040813]">
+                              {Object.entries(report.metrics.exiftool_results.metadata).map(([key, val]) => (
+                                <div key={key} className="flex justify-between border-b border-blue-950/5 pb-1 gap-4">
+                                  <span className="text-cyan-600 font-bold truncate shrink-0 max-w-[200px]" title={key}>{key}</span>
+                                  <span className="text-slate-300 break-all text-right">{String(val)}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+
 
                     <div className={`p-3 rounded border ${
                       report.risk_level === 'DANGEROUS' 

@@ -215,5 +215,46 @@ export const api = {
       body: JSON.stringify(settingsData)
     });
     return handleResponse(res);
+  },
+
+  // Scan File (Stego AI + VirusTotal)
+  async scanFile(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    // Determine path based on file type
+    let path = 'document';
+    const imageExts = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'tiff', 'webp', 'heic', 'heif', 'jfif', 'pjpeg', 'pjp'];
+
+    if (file.type) {
+      if (file.type.startsWith('image/') || ['image/jpg', 'image/pjpeg', 'image/pjp'].includes(file.type.toLowerCase())) {
+        path = 'image';
+      }
+    }
+
+    if (path === 'document') {
+      // Fallback detection using file extension when MIME type is missing/unreliable
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (imageExts.includes(ext)) {
+        path = 'image';
+      }
+    }
+
+    if (path !== 'image') {
+      throw new Error('Only image uploads are supported for scanning. Please choose a JPG, PNG, TIFF, WEBP, BMP, or GIF file.');
+    }
+    
+    const token = localStorage.getItem('token');
+    const headers = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    
+    const res = await fetch(`/scan/${path}`, {
+      method: 'POST',
+      headers,
+      body: formData
+    });
+    return handleResponse(res);
   }
 };
